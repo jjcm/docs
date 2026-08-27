@@ -13,6 +13,61 @@ import { gzipSync, brotliCompressSync, constants } from 'node:zlib';
  * CPU compressing at request time.
  */
 const OUT_DIR = join(import.meta.dirname, '..', 'out');
+
+/**
+ * Inline the render-blocking shared stylesheet into every exported HTML
+ * document so first paint does not wait on an extra CSS round trip.
+ */
+const inlineStylesheets = (dir) => {
+  let count = 0;
+  const cssCache = new Map();
+  const walkHtml = (d) => {
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const path = join(d, entry.name);
+      if (entry.isDirectory()) {
+        walkHtml(path);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) {
+        continue;
+      }
+      let html = readFileSync(path, 'utf8');
+      let changed = false;
+      html = html.replace(
+        /<link rel="stylesheet" href="(\/_next\/static\/css\/[^"]+\.css)"[^>]*\/>/g,
+        (match, href) => {
+          const cssPath = join(dir, href);
+          if (!cssCache.has(cssPath)) {
+            try {
+              cssCache.set(cssPath, readFileSync(cssPath, 'utf8'));
+            } catch {
+              cssCache.set(cssPath, null);
+            }
+          }
+          const css = cssCache.get(cssPath);
+          if (css == null) {
+            return match;
+          }
+          changed = true;
+          return `<style>${css}</style>`;
+        },
+      );
+      if (changed) {
+        // The stylesheet is inlined: its preload hint is dead weight.
+        html = html.replace(
+          /<link rel="preload" href="\/_next\/static\/css\/[^"]+\.css" as="style"\/>/g,
+          '',
+        );
+        writeFileSync(path, html);
+        count += 1;
+      }
+    }
+  };
+  walkHtml(dir);
+  console.log(`postbuild: inlined shared stylesheets into ${count} documents`);
+};
+
+inlineStylesheets(OUT_DIR);
 const COMPRESSIBLE = new Set([
   '.html',
   '.js',
