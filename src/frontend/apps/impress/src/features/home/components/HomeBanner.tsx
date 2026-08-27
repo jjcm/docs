@@ -134,7 +134,10 @@ export default function HomeBanner() {
             </Button>
           )}
         </Box>
-        <BannerImage src={banner} alt={t('Banner image')} priority />
+        {/* Not `priority`: a preload hint for this below-the-text visual
+            would compete with the render-blocking CSS and the heading's
+            webfont for first-paint bandwidth. */}
+        <BannerImage src={banner} alt={t('Banner image')} />
       </Box>
       <Box $css="bottom: 3rem" $position="absolute">
         <Button
