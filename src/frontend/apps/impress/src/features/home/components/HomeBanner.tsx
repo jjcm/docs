@@ -1,22 +1,39 @@
 import { Button } from '@gouvfr-lasuite/cunningham-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
-import { css } from 'styled-components';
+import styled, { css } from 'styled-components';
 
 import { Box, Icon, Text } from '@/components';
 import { useConfig } from '@/core';
 import { useCunninghamTheme } from '@/cunningham';
 import { ProConnectButton, gotoLogin } from '@/features/auth';
-import { useResponsiveStore } from '@/stores';
+import { MOBILE_BREAKPOINT } from '@/stores';
 
-import banner from '../assets/banner.jpg';
+import banner from '../assets/banner.webp';
 
-import { getHeaderHeight } from './HomeHeader';
+import { HEADER_HEIGHT, HEADER_HEIGHT_MOBILE } from './HomeHeader';
+
+/**
+ * The banner is the LCP surface of the entry page and is pre-rendered in the
+ * static HTML export, so its responsive behavior is CSS-driven (media
+ * queries) rather than JS-driven: the pre-rendered paint must match the
+ * hydrated layout on every viewport to avoid layout shifts.
+ */
+const BannerImage = styled(Image)`
+  width: auto;
+  max-width: 100%;
+  height: fit-content;
+  overflow: auto;
+  max-height: 100%;
+
+  @media (max-width: ${MOBILE_BREAKPOINT}px) {
+    display: none;
+  }
+`;
 
 export default function HomeBanner() {
   const { t } = useTranslation();
   const { spacingsTokens } = useCunninghamTheme();
-  const { isMobile, isSmallMobile } = useResponsiveStore();
   const { data: config } = useConfig();
   const withProConnect = config?.theme_customization?.home?.['with-proconnect'];
   const icon = config?.theme_customization?.home?.['icon-banner'];
@@ -28,8 +45,14 @@ export default function HomeBanner() {
       $justify="space-around"
       $align="center"
       $height="100vh"
-      $margin={{ top: `-${getHeaderHeight(isSmallMobile)}px` }}
       $position="relative"
+      $css={css`
+        margin-top: -${HEADER_HEIGHT}px;
+
+        @media (max-width: 560px) {
+          margin-top: -${HEADER_HEIGHT_MOBILE}px;
+        }
+      `}
       className="--docs--home-banner"
     >
       <Box
@@ -37,16 +60,28 @@ export default function HomeBanner() {
         $justify="center"
         $align="center"
         $position="relative"
-        $direction={!isMobile ? 'row' : 'column'}
         $gap="1rem"
         $overflow="auto"
-        $css="flex-basis: 70%;"
+        $css={css`
+          flex-basis: 70%;
+          flex-direction: row;
+
+          @media (max-width: ${MOBILE_BREAKPOINT}px) {
+            flex-direction: column;
+          }
+        `}
       >
         <Box
-          $width={!isMobile ? '50%' : '100%'}
           $justify="center"
           $align="center"
           $gap={spacingsTokens['sm']}
+          $css={css`
+            width: 50%;
+
+            @media (max-width: ${MOBILE_BREAKPOINT}px) {
+              width: 100%;
+            }
+          `}
         >
           {icon?.src && (
             <Image
@@ -63,12 +98,17 @@ export default function HomeBanner() {
           )}
           <Text
             as="h2"
-            $size={!isMobile ? 'xs-alt' : '2.3rem'}
             $weight="bold"
             $textAlign="center"
             $margin="none"
             $css={css`
-              line-height: ${!isMobile ? '56px' : '45px'};
+              font-size: var(--c--globals--font--sizes--xs-alt);
+              line-height: 56px;
+
+              @media (max-width: ${MOBILE_BREAKPOINT}px) {
+                font-size: 2.3rem;
+                line-height: 45px;
+              }
             `}
           >
             {t('Collaborative writing, Simplified.')}
@@ -94,20 +134,11 @@ export default function HomeBanner() {
             </Button>
           )}
         </Box>
-        {!isMobile && (
-          <Image
-            src={banner}
-            alt={t('Banner image')}
-            priority
-            style={{
-              width: 'auto',
-              maxWidth: '100%',
-              height: 'fit-content',
-              overflow: 'auto',
-              maxHeight: '100%',
-            }}
-          />
-        )}
+        {/* Lazy and not `priority`: eager loading (or a preload hint) for
+            this side visual would compete with the render-blocking CSS and
+            the heading's webfont for first-paint bandwidth, and on small
+            viewports it is not displayed at all. */}
+        <BannerImage src={banner} alt={t('Banner image')} loading="lazy" />
       </Box>
       <Box $css="bottom: 3rem" $position="absolute">
         <Button

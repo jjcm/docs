@@ -176,6 +176,7 @@ export const HomeSection = ({
           <Image
             src={illustration}
             alt={t('Illustration')}
+            loading="lazy"
             style={{
               width: 'fit-content',
               maxWidth: '100%',
