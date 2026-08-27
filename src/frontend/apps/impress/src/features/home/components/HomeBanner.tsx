@@ -134,10 +134,11 @@ export default function HomeBanner() {
             </Button>
           )}
         </Box>
-        {/* Not `priority`: a preload hint for this below-the-text visual
-            would compete with the render-blocking CSS and the heading's
-            webfont for first-paint bandwidth. */}
-        <BannerImage src={banner} alt={t('Banner image')} />
+        {/* Lazy and not `priority`: eager loading (or a preload hint) for
+            this side visual would compete with the render-blocking CSS and
+            the heading's webfont for first-paint bandwidth, and on small
+            viewports it is not displayed at all. */}
+        <BannerImage src={banner} alt={t('Banner image')} loading="lazy" />
       </Box>
       <Box $css="bottom: 3rem" $position="absolute">
         <Button
