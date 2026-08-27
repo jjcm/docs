@@ -7,17 +7,17 @@ import { Footer } from '@/features/footer';
 import { MAIN_LAYOUT_ID } from '@/layouts/conf';
 import { useResponsiveStore } from '@/stores';
 
-import SC1ResponsiveEn from '../assets/SC1-responsive-en.png';
-import SC1ResponsiveFr from '../assets/SC1-responsive-fr.png';
-import SC2En from '../assets/SC2-en.png';
-import SC2Fr from '../assets/SC2-fr.png';
-import SC3En from '../assets/SC3-en.png';
-import SC3Fr from '../assets/SC3-fr.png';
-import SC4En from '../assets/SC4-en.png';
-import SC4Fr from '../assets/SC4-fr.png';
-import SC4ResponsiveEn from '../assets/SC4-responsive-en.png';
-import SC4ResponsiveFr from '../assets/SC4-responsive-fr.png';
-import SC5 from '../assets/SC5.png';
+import SC1ResponsiveEn from '../assets/SC1-responsive-en.webp';
+import SC1ResponsiveFr from '../assets/SC1-responsive-fr.webp';
+import SC2En from '../assets/SC2-en.webp';
+import SC2Fr from '../assets/SC2-fr.webp';
+import SC3En from '../assets/SC3-en.webp';
+import SC3Fr from '../assets/SC3-fr.webp';
+import SC4En from '../assets/SC4-en.webp';
+import SC4Fr from '../assets/SC4-fr.webp';
+import SC4ResponsiveEn from '../assets/SC4-responsive-en.webp';
+import SC4ResponsiveFr from '../assets/SC4-responsive-fr.webp';
+import SC5 from '../assets/SC5.webp';
 import GithubIcon from '../assets/github.svg';
 
 import HomeBanner from './HomeBanner';

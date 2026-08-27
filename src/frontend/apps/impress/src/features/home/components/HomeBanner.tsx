@@ -9,7 +9,7 @@ import { useCunninghamTheme } from '@/cunningham';
 import { ProConnectButton, gotoLogin } from '@/features/auth';
 import { MOBILE_BREAKPOINT } from '@/stores';
 
-import banner from '../assets/banner.jpg';
+import banner from '../assets/banner.webp';
 
 import { HEADER_HEIGHT, HEADER_HEIGHT_MOBILE } from './HomeHeader';
 
