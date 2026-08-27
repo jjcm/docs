@@ -58,6 +58,18 @@ const inlineStylesheets = (dir) => {
           /<link rel="preload" href="\/_next\/static\/css\/[^"]+\.css" as="style"\/>/g,
           '',
         );
+        // Preload the text font first paint waits on: it is otherwise
+        // discovered only after CSS parse + layout, and the late swap
+        // repaint is what LCP ends up measuring.
+        const lcpFont = html.match(
+          /url\((\/_next\/static\/media\/inter-latin-wght-normal[^)]+\.woff2)\)/,
+        );
+        if (lcpFont) {
+          html = html.replace(
+            '</title>',
+            `</title><link rel="preload" href="${lcpFont[1]}" as="font" type="font/woff2" crossorigin>`,
+          );
+        }
         writeFileSync(path, html);
         count += 1;
       }
