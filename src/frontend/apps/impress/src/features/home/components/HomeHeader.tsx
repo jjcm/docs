@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { css } from 'styled-components';
 
 import { Box } from '@/components';
 import { Title } from '@/components/Title';
@@ -30,7 +31,13 @@ export const HomeHeader = () => {
       $align="center"
       $width="100%"
       $padding={{ horizontal: 'small' }}
-      $height={`${isSmallMobile ? HEADER_HEIGHT_MOBILE : HEADER_HEIGHT}px`}
+      $css={css`
+        height: ${HEADER_HEIGHT}px;
+
+        @media (max-width: 560px) {
+          height: ${HEADER_HEIGHT_MOBILE}px;
+        }
+      `}
       className="--docs--home-header"
     >
       <Box

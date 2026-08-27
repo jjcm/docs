@@ -22,7 +22,12 @@ import GithubIcon from '../assets/github.svg';
 
 import HomeBanner from './HomeBanner';
 import { HomeBottom } from './HomeBottom';
-import { HomeHeader, getHeaderHeight } from './HomeHeader';
+import {
+  HEADER_HEIGHT,
+  HEADER_HEIGHT_MOBILE,
+  HomeHeader,
+  getHeaderHeight,
+} from './HomeHeader';
 import { HomeSection } from './HomeSection';
 
 export function HomeContent() {
@@ -51,17 +56,29 @@ export function HomeContent() {
       <HomeHeader />
       <Box
         $css={css`
-          height: calc(100vh - ${getHeaderHeight(isSmallMobile)}px);
+          height: calc(100vh - ${HEADER_HEIGHT}px);
           overflow-y: auto;
+
+          @media (max-width: 560px) {
+            height: calc(100vh - ${HEADER_HEIGHT_MOBILE}px);
+          }
         `}
       >
         <Box
           $align="center"
           $justify="center"
           $maxWidth="1120px"
-          $padding={{ horizontal: isSmallMobile ? '1rem' : '3rem' }}
           $width="100%"
           $margin="auto"
+          $css={css`
+            padding-left: 3rem;
+            padding-right: 3rem;
+
+            @media (max-width: 560px) {
+              padding-left: 1rem;
+              padding-right: 1rem;
+            }
+          `}
         >
           <HomeBanner />
           <Box

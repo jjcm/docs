@@ -42,7 +42,15 @@ const Page: NextPageWithLayout = () => {
     gotoLogin(false);
   }, [isAuthLoading, authenticated, homepageDisabled]);
 
-  if (isAuthLoading || authenticated || !isConfigFetched || homepageDisabled) {
+  /**
+   * Render the homepage content immediately (it is also pre-rendered in the
+   * static HTML export) instead of blanking it behind a loader while the
+   * config and session requests are in flight: the hero is what LCP waits
+   * on. Authenticated visitors and deployments where the homepage feature
+   * is disabled are redirected by the effects above once the requests
+   * resolve — they briefly see the homepage instead of a spinner.
+   */
+  if (authenticated || homepageDisabled) {
     return <Loading $height="100vh" $width="100vw" />;
   }
 

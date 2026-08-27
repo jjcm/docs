@@ -101,8 +101,15 @@ export const Auth = ({ children }: PropsWithChildren) => {
     shouldTrySilentLogin,
   ]);
 
+  /**
+   * The public homepage renders immediately (it is pre-rendered in the
+   * static export) instead of being blanked behind a loader while the
+   * initial session check is in flight; it handles its own auth-dependent
+   * redirects. Other paths keep waiting for the session check.
+   */
+  const isPublicHome = pathname === '/home';
   const shouldShowLoader =
-    !hasInitiallyLoaded ||
+    (!hasInitiallyLoaded && !isPublicHome) ||
     isRedirecting ||
     (!authenticated && !pathAllowed) ||
     shouldTrySilentLogin;

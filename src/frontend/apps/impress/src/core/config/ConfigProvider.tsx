@@ -1,5 +1,6 @@
 import { Loader } from '@gouvfr-lasuite/cunningham-react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import Script from 'next/script';
 import { PropsWithChildren, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,8 +26,10 @@ export const ConfigProvider = ({ children }: PropsWithChildren) => {
   const { customizeTranslations } = useCustomTranslations();
   const { AnalyticsProvider } = useAnalytics();
   const { i18n } = useTranslation();
+  const { pathname } = useRouter();
   const languageSynchronized = useRef(false);
   const favicon = conf?.theme_customization?.favicon;
+  const isPublicHome = pathname === '/home';
 
   useEffect(() => {
     if (!user || languageSynchronized.current) {
@@ -103,7 +106,13 @@ export const ConfigProvider = ({ children }: PropsWithChildren) => {
     }
   }, [conf?.RELEASE_VERSION]);
 
-  if (!conf) {
+  /**
+   * The public homepage renders while the config request is in flight (its
+   * components read the config defensively) instead of being blanked behind
+   * a loader: the pre-rendered HTML shell can then paint the entry page
+   * before any API round trip completes.
+   */
+  if (!conf && !isPublicHome) {
     return (
       <Box $height="100vh" $width="100vw" $align="center" $justify="center">
         <Loader />
